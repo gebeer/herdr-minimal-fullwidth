@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" rx="12" fill="#21252b"/>
+  <g font-family="sans-serif" font-size="15" fill="#abb2bf">
+    <path d="M0 44H960M0 570H960" stroke="#3e4451"/>
+    <rect x="12" y="8" width="162" height="28" rx="7" fill="#2c313a" stroke="#3e4451"/>
+    <text x="24" y="28" fill="#61afef">1</text><text x="44" y="28">website</text>
+    <text x="190" y="28">2  documentation</text><text x="370" y="28">3  tests</text>
+    <text x="694" y="28">+</text><text x="732" y="28">Desk</text><text x="796" y="28">Yazi</text><text x="857" y="28">Review</text>
+    <rect x="8" y="52" width="944" height="510" rx="10" fill="#282c34" stroke="#61afef"/>
+    <path d="M9 82H951" stroke="#3e4451"/>
+    <text x="24" y="73">Terminal · website</text>
+    <g font-family="monospace" font-size="16"><text x="30" y="122" fill="#98c379">$ git status --short</text><text x="30" y="152"> M README.md</text><text x="30" y="198" fill="#98c379">$ </text><rect x="50" y="183" width="9" height="18" fill="#abb2bf"/></g>
+    <text x="14" y="590" font-size="12">Settings    + Add machine    This computer</text><text x="658" y="590" font-size="12">all quiet    Ctrl+Shift+P commands</text>
+  </g>
+</svg>

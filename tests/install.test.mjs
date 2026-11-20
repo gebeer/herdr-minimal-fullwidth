@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deploy } from './deploy.mjs';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const name = 'herdr-minimal-fullwidth';
+const sandbox = mkdtempSync(join(tmpdir(), 'hmf-install-'));
+const app = join(sandbox, 'app');
+const env = { ...process.env, HERDR_APP_HOME: app };
+const oldKeys = { global: { 'alt-1': 'terminal', 'f12': 'app.settings' }, terminal: { 'ctrl-v': 'terminal.paste_image' }, 'layout:another': { 'alt-n': 'tab.next' } };
+mkdirSync(app);
+writeFileSync(join(app, 'keys.json'), JSON.stringify(oldKeys));
+const run = () => spawnSync(process.execPath, [join(root, 'scripts/install.mjs')], { env, encoding: 'utf8' });
+const fragment = JSON.parse(readFileSync(join(root, 'keys.json')));
+const removeCopies = () => {
+  for (const file of [`layouts/${name}.json`, `layouts/${name}.svg`, ...['', '-tabs', '-menu', '-toast'].map(suffix => `mods/${name}${suffix}`)]) rmSync(join(app, file), { recursive: true, force: true });
+};
+try {
+  for (const destination of [root, join(root, 'app'), dirname(root)]) {
+    env.HERDR_APP_HOME = destination;
+    assert.match(run().stderr, /outside the canonical source/);
+  }
+  env.HERDR_APP_HOME = app;
+  deploy(root, sandbox, app, env);
+  const keys = JSON.parse(readFileSync(join(app, 'keys.json')));
+  for (const section of Object.keys(oldKeys)) assert.deepEqual(keys[section], oldKeys[section]);
+  assert.deepEqual(keys[`layout:${name}`], fragment[`layout:${name}`]);
+  assert.ok(readdirSync(app).some(file => file.startsWith(`keys.json.before-${name}-`)));
+  const installed = join(app, `layouts/${name}.json`), canonical = join(root, `layouts/${name}.json`);
+  assert.equal(lstatSync(installed).isSymbolicLink(), false);
+  const source = readFileSync(canonical, 'utf8');
+  const layout = JSON.parse(source);
+  assert.equal(layout.children[0].children[1].active, 'work-body');
+  assert.ok(!source.includes('"terminal"'));
+  assert.deepEqual(layout.children[0].children[0].content.props.panels, []);
+  writeFileSync(installed, 'runtime mutation');
+  assert.equal(readFileSync(canonical, 'utf8'), source);
+  assert.notEqual(run().status, 0, 'Never overwrite an installed layout/mod');
+  assert.equal(readFileSync(installed, 'utf8'), 'runtime mutation');
+  removeCopies();
+  keys[`layout:${name}`]['alt-n'] = 'tab.next';
+  writeFileSync(join(app, 'keys.json'), JSON.stringify(keys));
+  const conflict = run();
+  assert.notEqual(conflict.status, 0); assert.match(conflict.stderr, /Shortcut conflict/);
+  assert.ok(!existsSync(installed), 'Conflict refusal precedes copying');
+  assert.equal(JSON.parse(readFileSync(join(app, 'keys.json')))[`layout:${name}`]['alt-n'], 'tab.next');
+  writeFileSync(join(app, 'keys.json'), JSON.stringify(oldKeys));
+  symlinkSync(join(root, `mods/${name}`), join(app, `mods/${name}`));
+  assert.notEqual(run().status, 0, 'Reject a symlink/name collision');
+  rmSync(join(app, `mods/${name}`));
+  writeFileSync(join(app, 'keys.json'), '{bad json');
+  assert.notEqual(run().status, 0, 'Reject malformed existing keys before copying');
+  assert.ok(!existsSync(installed));
+  rmSync(join(app, 'keys.json'));
+  symlinkSync(join(root, 'keys.json'), join(app, 'keys.json'));
+  assert.match(run().stderr, /symlinked keys/);
+  rmSync(join(app, 'keys.json'));
+  rmSync(join(app, 'mods/annotator'), { recursive: true });
+  assert.match(run().stderr, /Missing prerequisite/);
+  assert.ok(!existsSync(installed));
+  console.log('PASS: actual copy deployment, key preservation/backup, collision/conflict/symlink/malformed-key/dependency refusal, clean canonical template.');
+} finally { rmSync(sandbox, { recursive: true, force: true }); }
