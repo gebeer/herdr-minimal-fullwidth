@@ -30,7 +30,7 @@ export function prepareParity(home) {
       } });
     }`);
   const menu = join(home, `mods/${name}-menu/main.js`);
-  patch(menu, 'keys, shared, setShared }', 'keys, shared, setShared, nextCommand }');
+  patch(menu, 'appHome, readTextFile }', 'appHome, readTextFile, nextCommand }');
   patch(menu, 'this.handle = cx.focus_handle();', `cx.spawn(async cx => { for (;;) {
       const c = await nextCommand();
       if (c === "e2e-machine") this.chooseMachine();
