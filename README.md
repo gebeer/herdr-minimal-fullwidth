@@ -28,7 +28,7 @@ node scripts/install.mjs
 HERDR_APP_HOME=/path/to/herdr-home node scripts/install.mjs
 ```
 
-This copies the layout, its settings preview and four namespaced mods. It merges **only** the `layout:herdr-minimal-fullwidth` shortcut section; unrelated global, terminal and other-layout keys remain intact. Existing keys get a timestamped backup. An existing package filename/mod, malformed keys, symlinked destination or conflicting binding is refused **before copying**. It never installs dependencies, switches layouts or restarts anything. Resolve a key conflict explicitly; there is no force flag. Keep a backup before updates; an I/O failure can leave partial copies to remove before retrying.
+This copies the layout, its settings preview and six namespaced mods. It merges **only** the `layout:herdr-minimal-fullwidth` shortcut section; unrelated global, terminal and other-layout keys remain intact. Existing keys get a timestamped backup. An existing package filename/mod, malformed keys, symlinked destination or conflicting binding is refused **before copying**. It never installs dependencies, switches layouts or restarts anything. Resolve a key conflict explicitly; there is no force flag. Keep a backup before updates; an I/O failure can leave partial copies to remove before retrying.
 
 When you approve switching, in your intended app home:
 
@@ -47,7 +47,7 @@ Prefix those commands with `HERDR_APP_HOME=...` for a non-default home. Do not r
 Switch to `main` first. Back up `keys.json` and these installed copies outside app home:
 
 - `layouts/herdr-minimal-fullwidth.json` and `.svg`
-- `mods/herdr-minimal-fullwidth`, `mods/herdr-minimal-fullwidth-tabs`, `mods/herdr-minimal-fullwidth-menu`, `mods/herdr-minimal-fullwidth-toast`
+- `mods/herdr-minimal-fullwidth`, `mods/herdr-minimal-fullwidth-tabs`, `mods/herdr-minimal-fullwidth-menu`, `mods/herdr-minimal-fullwidth-toast`, `mods/herdr-minimal-fullwidth-pane`, `mods/herdr-minimal-fullwidth-pane-menu`
 
 Move only those copies out, then rerun the installer from the updated checkout. Identical existing bindings are accepted; changed bindings require an explicit merge. Never move/remove dependency mods or shipped assets. Herdr's `layouts/.state/` is app-owned click state, not package source; don't edit it.
 
@@ -57,6 +57,7 @@ To uninstall, switch to `main`, remove the same package copies and only this lay
 
 | Control | Action |
 |---|---|
+| Click the ID in a pane header / right-click → Copy pane ID | Copy the terminal address (`t9c`) for `hc read` / `hc send` |
 | Alt+1…0 | Select space 1…10 |
 | Right-click space chip | Peek tabs, terminals, direct children; add tab/pane |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |

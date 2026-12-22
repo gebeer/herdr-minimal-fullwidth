@@ -41,7 +41,7 @@
                     "pane": {
                       "header": {
                         "content": {
-                          "mod": "pane"
+                          "mod": "herdr-minimal-fullwidth-pane"
                         },
                         "reveal": "always",
                         "height": 30,
@@ -127,6 +127,7 @@
     12,
     16
   ],
+  "terminal_menu": "herdr-minimal-fullwidth-pane-menu",
   "toast": "herdr-minimal-fullwidth-toast",
   "preview": "layouts/herdr-minimal-fullwidth.svg"
 }

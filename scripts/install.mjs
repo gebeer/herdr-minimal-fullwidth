@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const name = 'herdr-minimal-fullwidth';
 const home = resolve(process.env.HERDR_APP_HOME || join(homedir(), '.config/herdr-app'));
-const mods = [name, `${name}-tabs`, `${name}-menu`, `${name}-toast`];
+const mods = [name, `${name}-tabs`, `${name}-menu`, `${name}-toast`, `${name}-pane`, `${name}-pane-menu`];
 const entries = [`layouts/${name}.json`, `layouts/${name}.svg`, ...mods.map(mod => `mods/${mod}`)];
 const exists = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 function executable(path) { try { accessSync(path, constants.X_OK); return true; } catch { return false; } }

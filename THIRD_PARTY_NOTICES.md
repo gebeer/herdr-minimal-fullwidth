@@ -11,6 +11,8 @@ This package includes modified Herdr UI clones:
 - `mods/herdr-minimal-fullwidth-tabs`: `tabs`, clone metadata version 0.1.13, including window-control artwork.
 - `mods/herdr-minimal-fullwidth-menu`: `new-menu`, clone metadata version 0.1.13.
 - `mods/herdr-minimal-fullwidth-toast`: `toast`, clone metadata version 0.1.15.
+- `mods/herdr-minimal-fullwidth-pane`: `pane`, clone metadata version 0.1.16, including button artwork.
+- `mods/herdr-minimal-fullwidth-pane-menu`: `menu`, clone metadata version 0.1.16.
 
 The supplied files retain their `cloned_from` metadata. Modifications include full-width composition, sidebar-free space chips, Desk/attention UI, per-terminal Yazi integration, Review launcher, installed-agent/machine selection, PW worktree targeting and duplicate-attention filtering. This extraction namespaces custom paths/commands/ownership, removes transient layout state, makes no-panel choice explicit and supports scoped shortcut hints. These are modified copies, not official Herdr files or an endorsed Herdr release. The original working customization was extracted from <https://github.com/gebeer/herdr-app-config> without its unrelated history/state.
 

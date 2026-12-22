@@ -36,6 +36,8 @@ Preserve all layout navigation/creation/zoom/swap shortcuts in `keys.json`; do n
 - `mods/herdr-minimal-fullwidth-tabs`: cloned toolbar with space chips and buttons; `props.spaces=true`, `props.panels=[]`. `yazi.js` owns browser lifecycle. Retain `launcher.js`/`review.js` Annotator integration and MIT notice.
 - `mods/herdr-minimal-fullwidth-menu`: installed-agent + menu and ready-machine chooser, PW worktree integration.
 - `mods/herdr-minimal-fullwidth-toast`: cloned notification rendering with only native agent-attention duplicates filtered.
+- `mods/herdr-minimal-fullwidth-pane`: cloned pane header that shows the terminal address first; click copies it.
+- `mods/herdr-minimal-fullwidth-pane-menu`: cloned terminal right-click menu (`terminal_menu`) with **Copy pane ID**.
 - External full `annotator` and `pw-worktree` are explicit checked dependencies. Do not vendor/fork them here. Compatibility baseline App 0.1.16/core 0.1.21/Annotator 0.2.0; helper integration revision is recorded in README.
 - Native gpui-kit/gpui-base/herdr APIs: spaces/panes/agents/terminals/machines/focused/layout/theme/keys/settings/props/shared, focus handles/context bindings, native animation, `nextCommand`, overlays, app `run`, `exec`, `hc`. Commands navigate/zoom/swap/close, create tabs/panes/spaces, select work-area child and persist `layout.set`.
 - Programs: Git, hc, Yazi/ya, Annotator helper/updater, pw-runtime; native agent discovery inspects installed launchers. Shipped pane/menu/new-menu fallback/machine-add dialogs, shell/program icons and workspace-chrome assets remain Herdr-owned. Four window-control SVGs are package assets.
@@ -51,7 +53,7 @@ Mods execute real programs, can read terminal content and change worktrees. Revi
 ## Done when
 
 - Copy installation preserves unrelated keys, backs them up and refuses collisions/conflicts/incomplete dependencies/symlinks; canonical source stays clean when the deployed layout mutates.
-- All four mods pass `herdr-app check` in a private environment and render without errors; startup shows no stale terminal or spurious Files/Changes buttons.
+- All six mods pass `herdr-app check` in a private environment and render without errors; startup shows no stale terminal or spurious Files/Changes buttons.
 - A real isolated session exercises shell/agent source browsers, mixed cwd/reuse, hiding/focus, Desk return, safe close, q/recreate, child filtering/lifetime and slow-launch navigation.
 - Inert working/blocked/done/idle terminals render correctly; sticky attention survives native duplicate suppression while other notifications remain usable; Desk snapshots/navigation/confirmed close operate.
 - Review opens from terminal/Yazi, reuses its tab, saves a line comment without sending, and explicitly delivers comment/general note only to a disposable source. A shell-only source has no recipient.
