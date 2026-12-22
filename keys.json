@@ -62,6 +62,7 @@
     "shift-f2": "space.rename",
     "ctrl-shift-d": "herdr-minimal-fullwidth.desk",
     "ctrl-shift-y": "herdr-minimal-fullwidth-tabs.toggle",
+    "ctrl-shift-r": "herdr-minimal-fullwidth-tabs.review",
     "alt-n": "herdr-minimal-fullwidth.next"
   }
 }

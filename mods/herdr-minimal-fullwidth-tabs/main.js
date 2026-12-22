@@ -149,6 +149,8 @@ export default class Tabs extends View {
           else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
         }).child(svg(icon).size(14)).child(label);
     };
+    const activeTabId = space?.tabs?.find(c => c.active)?.id;
+    const reviewOn = Boolean(activeTabId && panes().some(p => p.tab === activeTabId && p.mod === "review"));
     return h_flex().id("tabs-root").size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_size_change((size, cx) => { if (size.width !== this.width) { this.width = size.width; cx.notify(); } })
       .on_mouse_up("left", () => { this.pressed = null; })
@@ -165,9 +167,9 @@ export default class Tabs extends View {
         .tooltip("Toggle Yazi · Ctrl+Shift+Y").hover(s => s.bg(t.hover))
         .on_mouse_down("left", stop).on_click((_e, cx) => this.yazi.toggle(cx)).child("Yazi"))
       .child(Button.new("panel-review").h(26).px(8).flex_none().rounded(6)
-        .text_size(12).text_color(this.reviewError ? t.ansi1 : t.muted)
-        .accessibility_label("Open source-pinned change review")
-        .tooltip(this.reviewError ?? "Review changes · comments return to the source agent")
+        .text_size(12).bg(reviewOn ? t.selected : t.chrome).text_color(this.reviewError ? t.ansi1 : reviewOn ? t.foreground : t.muted)
+        .selected(reviewOn).accessibility_label("Open source-pinned review")
+        .tooltip(this.reviewError ?? "Review last response & diff · Ctrl+Shift+R")
         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
         .on_click((_e, cx) => this.review(cx)).child(this.openingReview ? "…" : "Review"))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
