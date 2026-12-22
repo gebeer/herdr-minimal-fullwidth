@@ -25,7 +25,7 @@ Desk (Ctrl+Shift+D) shows all spaces grouped by machine, Needs you, terminal met
 
 Yazi (Ctrl+Shift+Y) creates a core child lazily **per source terminal**, on its machine, in its live cwd. Warm open targets that browser with `ya emit-to ... cd`; no automatic follow while browsing. Hide preserves it and restores source focus. `q` ends only the browser; reopening recreates. Source/space termination cleans up child lifetime. Ctrl+Shift+W/X hides Yazi instead of killing work; outside Yazi/Desk it closes normally. A slow launch must not steal focus after navigation.
 
-Review captures the source before hiding Yazi, opens/reuses a full Annotator tab pinned to checkout/source agent. Saving line comments never sends. Explicit Review & send confirmation sends saved comments/general note only to that source; no source-tab agent means no recipient. Preserve full upstream Review rather than a placeholder. Branch comparisons can require a base or switching to Uncommitted.
+Review captures the source before hiding Yazi, opens/reuses a review tab pinned to the source terminal (last response and git diff). Saving comments never sends. Explicit send confirmation sends saved comments/general note only to that source; no source-tab agent means no recipient.
 
 Preserve all layout navigation/creation/zoom/swap shortcuts in `keys.json`; do not replace the person's global or terminal bindings. Scoped bindings must still appear in key hints. See [docs/behavior.md](docs/behavior.md) for the detailed lifecycle contract.
 
@@ -33,27 +33,28 @@ Preserve all layout navigation/creation/zoom/swap shortcuts in `keys.json`; do n
 
 - `layouts/herdr-minimal-fullwidth.json`: root row → work column → tabs block, work-area stack, status block. Stack starts on work-body, includes desk-view and a floating attention block. Yazi adds its terminal block dynamically. No initial terminal/session IDs or Files/Changes panels.
 - `mods/herdr-minimal-fullwidth`: `props.part` status/attention/desk/peek. `state.js` orders sticky cards; `lib.js` shares discovery/arrival; `desk.js` owns focus/snapshot/close lifecycle; `desk-nav.js` plans geometry and spatial neighbors.
-- `mods/herdr-minimal-fullwidth-tabs`: cloned toolbar with space chips and buttons; `props.spaces=true`, `props.panels=[]`. `yazi.js` owns browser lifecycle. Retain `launcher.js`/`review.js` Annotator integration and MIT notice.
+- `mods/herdr-minimal-fullwidth-tabs`: cloned toolbar with space chips and buttons; `props.spaces=true`, `props.panels=[]`. `yazi.js` owns browser lifecycle. `launcher.js`/`review.js` open and track review tabs; retain the MIT notice.
 - `mods/herdr-minimal-fullwidth-menu`: installed-agent + menu and ready-machine chooser, PW worktree integration.
 - `mods/herdr-minimal-fullwidth-toast`: cloned notification rendering with only native agent-attention duplicates filtered.
 - `mods/herdr-minimal-fullwidth-pane`: cloned pane header that shows the terminal address first; click copies it.
 - `mods/herdr-minimal-fullwidth-pane-menu`: cloned terminal right-click menu (`terminal_menu`) with **Copy pane ID**.
-- External full `annotator` and `pw-worktree` are explicit checked dependencies. Do not vendor/fork them here. Compatibility baseline App 0.1.16/core 0.1.21/Annotator 0.2.0; helper integration revision is recorded in README.
+- `mods/herdr-minimal-fullwidth-review`: native review of the last response and git diff; `extract.mjs` (run with `node`) reads local agent transcripts.
+- `pw-worktree` is an explicit checked dependency. Do not vendor it here.
 - Native gpui-kit/gpui-base/herdr APIs: spaces/panes/agents/terminals/machines/focused/layout/theme/keys/settings/props/shared, focus handles/context bindings, native animation, `nextCommand`, overlays, app `run`, `exec`, `hc`. Commands navigate/zoom/swap/close, create tabs/panes/spaces, select work-area child and persist `layout.set`.
-- Programs: Git, hc, Yazi/ya, Annotator helper/updater, pw-runtime; native agent discovery inspects installed launchers. Shipped pane/menu/new-menu fallback/machine-add dialogs, shell/program icons and workspace-chrome assets remain Herdr-owned. Four window-control SVGs are package assets.
+- Programs: Git, hc, Yazi/ya, node, pw-runtime; native agent discovery inspects installed launchers. Shipped pane/menu/new-menu fallback/machine-add dialogs, shell/program icons and workspace-chrome assets remain Herdr-owned. Four window-control SVGs are package assets.
 
 ## Watch out
 
 Never symlink the canonical layout into app home: `layout.set` writes runtime IDs back into it. Deploy copies with collision checks. Never export `layouts/.state`, shared/view/window/program/machine settings, terminal IDs or private history. No user settings or custom font/theme is required.
 
-Explicit `panels: []` is essential: a fresh `workspace.panels` otherwise defaults to Files/Changes buttons with no backing panels. Keep that choice layout-local. Names must be namespaced consistently across folders, layout refs, commands, overlays, assets, labels and tests. Keep Annotator's integration state shared with its own mod. Do not sweep previous layout browsers.
+Explicit `panels: []` is essential: a fresh `workspace.panels` otherwise defaults to Files/Changes buttons with no backing panels. Keep that choice layout-local. Names must be namespaced consistently across folders, layout refs, commands, overlays, assets, labels and tests. Do not sweep previous layout browsers.
 
-Mods execute real programs, can read terminal content and change worktrees. Review updates/network/AI features retain upstream security boundaries. Do not auto-send feedback, post to GitHub or bypass permissions. Test using inert OSC terminals, private helper state, an isolated core/display and disposable repos, never a real agent/site/display. No strict DDS acknowledgement or multi-window coordination is part of this layout.
+Mods execute real programs, can read terminal content and change worktrees. Do not auto-send feedback, post to GitHub or bypass permissions. Test using inert OSC terminals, an isolated core/display and disposable repos, never a real agent/site/display. No strict DDS acknowledgement or multi-window coordination is part of this layout.
 
 ## Done when
 
 - Copy installation preserves unrelated keys, backs them up and refuses collisions/conflicts/incomplete dependencies/symlinks; canonical source stays clean when the deployed layout mutates.
-- All six mods pass `herdr-app check` in a private environment and render without errors; startup shows no stale terminal or spurious Files/Changes buttons.
+- All seven mods pass `herdr-app check` in a private environment and render without errors; startup shows no stale terminal or spurious Files/Changes buttons.
 - A real isolated session exercises shell/agent source browsers, mixed cwd/reuse, hiding/focus, Desk return, safe close, q/recreate, child filtering/lifetime and slow-launch navigation.
 - Inert working/blocked/done/idle terminals render correctly; sticky attention survives native duplicate suppression while other notifications remain usable; Desk snapshots/navigation/confirmed close operate.
 - Review opens from terminal/Yazi, reuses its tab, saves a line comment without sending, and explicitly delivers comment/general note only to a disposable source. A shell-only source has no recipient.

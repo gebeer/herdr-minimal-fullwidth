@@ -1,18 +1,17 @@
 # herdr-minimal-fullwidth
 
-A sidebar-free Herdr layout: space chips above full-width, framed terminals; **Desk**, per-terminal **Yazi**, source-pinned **Review**, sticky attention cards and ProcessWire-aware worktree actions. Extracted from a working personal layout, not a replacement implementation.
+A sidebar-free Herdr layout: space chips above full-width, framed terminals; **Desk**, per-terminal **Yazi**, source-pinned **Review** of the last response and diff, sticky attention cards and ProcessWire-aware worktree actions. Extracted from a working personal layout.
 
 ![herdr-minimal-fullwidth](preview.png)
 
 ## Requirements
 
-Observed compatibility: **Herdr App 0.1.16**, **herdr-core 0.1.21**, **Herdr Annotator 0.2.0**. These are tested baselines, not invented minimum versions. Linux was exercised; macOS/Windows-specific rendering and remote machines were not exercised in this extraction.
+Observed compatibility: **Herdr App 0.1.21**, **herdr-core 0.1.21**. These are tested baselines, not invented minimum versions. Linux was exercised; macOS/Windows-specific rendering and remote machines were not.
 
 Install separately, before installing this layout:
 
-- [Herdr App and core](https://herdr.dev), Git, Node.js (installer/tests), Python 3.
+- [Herdr App and core](https://herdr.dev), Git, Node.js 22.5+ (Review, installer, tests), Python 3.
 - **Yazi and matching `ya`**, on each machine where you browse.
-- **[Herdr Annotator](https://github.com/jakub-tucek/herdr-annotator)**: complete installation, including the Rust helper, mod, updater and installation receipt. Its documented `python3 scripts/install.py` installation **without `--layout`** preserves your current layout. Building it needs Rust. `gh` authentication is only needed for its GitHub features; AI runner features are optional. Copying only `mods/annotator` is insufficient.
 - **[pw-runtime](https://github.com/gebeer/pw-runtime)** and its **`pw-worktree`** mod. Follow that project's README. Its `./install.sh` also installs agent skill links and, when Herdr is set up, links the worktree mod; review those effects before running it. For a non-default app home, deploy its `herdr/pw-worktree` to that home's `mods/pw-worktree` explicitly. Do not replace it with Herdr's standard worktree mod: it adds `pw-runtime guard` on creation and `pw-runtime down` before removal. Those calls intentionally do nothing outside opted-in PW worktrees.
 
 The installer checks local prerequisites and refuses incomplete installations. Remote prerequisites are your responsibility; upstream error handling remains in place. No independent dependencies are vendored here. Shipped Herdr mods, icons, fonts and themes come from Herdr itself.
@@ -28,7 +27,7 @@ node scripts/install.mjs
 HERDR_APP_HOME=/path/to/herdr-home node scripts/install.mjs
 ```
 
-This copies the layout, its settings preview and six namespaced mods. It merges **only** the `layout:herdr-minimal-fullwidth` shortcut section; unrelated global, terminal and other-layout keys remain intact. Existing keys get a timestamped backup. An existing package filename/mod, malformed keys, symlinked destination or conflicting binding is refused **before copying**. It never installs dependencies, switches layouts or restarts anything. Resolve a key conflict explicitly; there is no force flag. Keep a backup before updates; an I/O failure can leave partial copies to remove before retrying.
+This copies the layout, its settings preview and seven namespaced mods. It merges **only** the `layout:herdr-minimal-fullwidth` shortcut section; unrelated global, terminal and other-layout keys remain intact. Existing keys get a timestamped backup. An existing package filename/mod, malformed keys, symlinked destination or conflicting binding is refused **before copying**. It never installs dependencies, switches layouts or restarts anything. Resolve a key conflict explicitly; there is no force flag. Keep a backup before updates; an I/O failure can leave partial copies to remove before retrying.
 
 When you approve switching, in your intended app home:
 
@@ -47,7 +46,7 @@ Prefix those commands with `HERDR_APP_HOME=...` for a non-default home. Do not r
 Switch to `main` first. Back up `keys.json` and these installed copies outside app home:
 
 - `layouts/herdr-minimal-fullwidth.json` and `.svg`
-- `mods/herdr-minimal-fullwidth`, `mods/herdr-minimal-fullwidth-tabs`, `mods/herdr-minimal-fullwidth-menu`, `mods/herdr-minimal-fullwidth-toast`, `mods/herdr-minimal-fullwidth-pane`, `mods/herdr-minimal-fullwidth-pane-menu`
+- `mods/herdr-minimal-fullwidth`, `mods/herdr-minimal-fullwidth-tabs`, `mods/herdr-minimal-fullwidth-menu`, `mods/herdr-minimal-fullwidth-toast`, `mods/herdr-minimal-fullwidth-pane`, `mods/herdr-minimal-fullwidth-pane-menu`, `mods/herdr-minimal-fullwidth-review`
 
 Move only those copies out, then rerun the installer from the updated checkout. Identical existing bindings are accepted; changed bindings require an explicit merge. Never move/remove dependency mods or shipped assets. Herdr's `layouts/.state/` is app-owned click state, not package source; don't edit it.
 
@@ -71,7 +70,7 @@ To uninstall, switch to `main`, remove the same package copies and only this lay
 | Ctrl+Shift+Y | Open/hide the focused source's Yazi |
 | Ctrl+Shift+W / X | Hide visible Yazi or dismiss Desk; otherwise close tab/pane |
 | Alt+N / attention counter | Next blocked/done agent, blocked first, oldest first |
-| Review | Open/reuse source-pinned Annotator tab |
+| Review / Ctrl+Shift+R | Open/reuse a review tab for the focused terminal; comments are sent only on confirmation |
 | + | Installed agents, machine chooser, PW-aware worktree new/open/remove |
 
 The complete mergeable fragment is [keys.json](keys.json), including palette/settings, tab/space creation, splits, tab selection and renaming. Terminal-specific personal bindings take precedence over layout bindings; inspect yours if a shortcut does not fire. Key hints now check this layout's section before global bindings.
@@ -80,13 +79,13 @@ The complete mergeable fragment is [keys.json](keys.json), including palette/set
 
 ## Security and limits
 
-Mods are trusted JavaScript, not sandboxed plugins: these run programs (`hc`, `ya`, Git, Annotator and PW helpers), inspect live terminal metadata and read terminal screen text for Peek/Desk. Native overlays can create/end terminals, spaces and worktrees. Yazi can operate on real files. Closing its source interrupts browser operations.
+Mods are trusted JavaScript, not sandboxed plugins: these run programs (`hc`, `ya`, `node`, Git and PW helpers), inspect live terminal metadata and read terminal screen text for Peek/Desk. Review also reads local agent transcripts (Pi, Claude Code, Antigravity) to show the last response. Native overlays can create/end terminals, spaces and worktrees. Yazi can operate on real files. Closing its source interrupts browser operations.
 
-Review explicitly captures the underlying terminal before hiding Yazi. Saving comments never sends them. Review & send requires confirmation and targets that source session; with no agent in the source tab, there is no recipient. Annotator's GitHub actions, update checks and optional AI features have their own network/security behavior; no automatic GitHub posting or model tasks are added here. Desk snapshots are local to the mod's memory, screen-only, once per opening, with at most three reads in flight; Peek takes blocked/done snapshots once per popup. Review storage belongs to Annotator, not this repository.
+Review captures the underlying terminal before hiding Yazi. Saving comments never sends them; sending needs confirmation and targets that source terminal. Transcript reading is local only: a remote source falls back to its screen text. Review comments live in the open tab and are lost when it closes. Desk snapshots are local to the mod's memory, screen-only, once per opening, with at most three reads in flight; Peek takes blocked/done snapshots once per popup.
 
 Browsers are one per source terminal, created lazily, routed to its machine, and ended with its core parent. Reopening targets the source's current cwd; hidden browsing does **not** auto-follow it. A slow launch cannot take over after navigation. No strict DDS acknowledgement, prewarming or multi-window coordination is introduced. Cloned UI does not automatically inherit future Herdr changes.
 
-Toolbar `launcher.js`/`review.js` are retained MIT integration helpers from Annotator **0.2.0**, integration revision `34db7684bffca2ec74271e97ac8dc66130d9a846`; launcher accepts captured focus for Yazi. Updating Annotator does not update these copies: compare them during upgrades.
+Toolbar `launcher.js` started as an MIT integration helper from Annotator **0.2.0** (see [notices](THIRD_PARTY_NOTICES.md)); Annotator itself is not needed.
 
 ## Validate
 
@@ -97,6 +96,7 @@ node tests/install.test.mjs
 node mods/herdr-minimal-fullwidth/state.test.mjs
 node mods/herdr-minimal-fullwidth/desk.test.mjs
 node --test mods/herdr-minimal-fullwidth-tabs/review.test.mjs
+node --test mods/herdr-minimal-fullwidth-review/review.test.mjs
 node mods/herdr-minimal-fullwidth-menu/main.test.mjs
 node mods/herdr-minimal-fullwidth-tabs/yazi.test.mjs
 node mods/herdr-minimal-fullwidth-toast/main.test.mjs

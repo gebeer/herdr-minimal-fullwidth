@@ -5,4 +5,4 @@
 - Read `herdr-app --skill`, `hc --skill`, the installed app guide and relevant `.d.ts` before mod changes. Do not edit generated guides/types or shipped files.
 - Deploy copies outside this repository using `scripts/install.mjs`; never symlink a canonical layout because `layout.set` persists runtime IDs.
 - Run the README tests. New parity checks use real throwaway Herdr/core/Weston with private HOME/XDG paths; no model tasks or new mocks. `tests/deploy.mjs` reads external dependency files and copies only into scratch homes. Keep screenshots inert and review them.
-- Keep external Annotator/PW integrations and licenses; do not vendor their independent apps. Do not commit/push/publish without approval.
+- Keep the external PW integration and the licenses; do not vendor independent apps. Do not commit/push/publish without approval.

@@ -1,5 +1,7 @@
 # Validation evidence
 
+**2026-12-22:** Annotator was replaced by `mods/herdr-minimal-fullwidth-review`. All README tests passed again (Herdr App 0.1.21, Node 24, headless Weston), including install into a scratch home with real Review open/reuse/comment/send from terminal and Yazi. The Annotator-specific notes below describe the original extraction.
+
 Baseline: Herdr App 0.1.16, core 0.1.21, Annotator 0.2.0, Linux, Node 26.13.1. All commands below passed during extraction; no live app/config/core was used as a test target.
 
 | Check | Evidence |

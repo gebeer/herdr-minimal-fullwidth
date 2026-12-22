@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const name = 'herdr-minimal-fullwidth';
 const home = resolve(process.env.HERDR_APP_HOME || join(homedir(), '.config/herdr-app'));
-const mods = [name, `${name}-tabs`, `${name}-menu`, `${name}-toast`, `${name}-pane`, `${name}-pane-menu`];
+const mods = [name, `${name}-tabs`, `${name}-menu`, `${name}-toast`, `${name}-pane`, `${name}-pane-menu`, `${name}-review`];
 const entries = [`layouts/${name}.json`, `layouts/${name}.svg`, ...mods.map(mod => `mods/${mod}`)];
 const exists = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 function executable(path) { try { accessSync(path, constants.X_OK); return true; } catch { return false; } }
@@ -21,18 +21,8 @@ function safeParents(path) {
 try {
   if (process.argv.length > 2) throw Error('No flags. Set HERDR_APP_HOME to choose the destination.');
   if (home === root || home.startsWith(root + '/') || root.startsWith(home + '/')) throw Error('App home must be outside the canonical source repository.');
-  for (const mod of ['annotator', 'pw-worktree']) {
-    requireFile(join(home, 'mods', mod, 'main.js'));
-    requireFile(join(home, 'mods', mod, 'mod.json'));
-  }
-  for (const file of ['full.js', 'draft.js', 'github-refresh.js', 'syntax.js', 'review.js', 'updates.js', 'mod.json']) requireFile(join(home, 'mods/annotator', file));
-  const support = join(homedir(), '.local/share/herdr-annotator');
-  requireFile(join(support, 'update.py'));
-  requireFile(join(support, 'install.json'));
-  const receipt = JSON.parse(readFileSync(join(support, 'install.json'), 'utf8'));
-  if (!receipt.version || !receipt.binary_digest || !receipt.updater_digest || resolve(receipt.app_home || '') !== home) throw Error('Complete the Annotator installation for this HERDR_APP_HOME first (without --layout).');
-  if (!executable(join(homedir(), '.local/bin/herdr-annotator'))) throw Error('Install the full herdr-annotator package first (without --layout).');
-  for (const binary of ['herdr-app', 'hc', 'git', 'python3', 'pw-runtime', 'yazi', 'ya']) {
+  for (const file of ['main.js', 'mod.json']) requireFile(join(home, 'mods/pw-worktree', file));
+  for (const binary of ['herdr-app', 'hc', 'git', 'node', 'python3', 'pw-runtime', 'yazi', 'ya']) {
     if (!(process.env.PATH || '').split(delimiter).some(dir => executable(join(dir, binary)))) throw Error(`Missing prerequisite on PATH: ${binary}`);
   }
   for (const entry of entries) {

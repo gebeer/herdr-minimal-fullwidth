@@ -41,7 +41,7 @@ export function openReview(owner, cx, focus = focused()) {
   const args = {
     name: "Review",
     space: source.space,
-    mod: "review",
+    mod: "herdr-minimal-fullwidth-review",
     props: { source, mode: "response" },
   };
   owner.openingReview = true;

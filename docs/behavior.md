@@ -37,8 +37,8 @@ Peek is a two-column popup per space. Each tab shows terminal/child cards and + 
 
 ## Review and PW boundaries
 
-Review opens/reuses a full Annotator tab for checkout and source session. Opening from Yazi captures the underlying source pane before hiding it because native focus updates lag. Source pinning never picks an agent in another tab. No source-tab agent means no sending. Annotator supports Uncommitted/Last commit/Branch; a fresh Branch comparison may require selecting an available base or Uncommitted.
+Review opens/reuses one tab per source terminal. Opening from Yazi captures the underlying source pane before hiding it because native focus updates lag. It shows the last agent response (from local transcripts; screen text otherwise) and the git diff of the source's cwd.
 
-Select a diff line/range, write feedback, Ctrl+Enter saves. Saving never sends. Review & send opens a confirmation with the destination and optional general note; Send review delivers only there. Blocked permission/question states are not bypassed. Full Annotator installation is a prerequisite, not a copied mod-only approximation. Optional GitHub/AI/update features retain upstream behavior.
+Select lines, write feedback, Ctrl+Enter saves. Saving never sends. Sending asks for confirmation, takes an optional general note and delivers only to the source terminal. A blocked or working agent needs an explicit force.
 
 PW actions execute real `pw-runtime guard` after creation and `pw-runtime down` before removal. The latter must succeed before closing/removing work. Outside opted-in worktrees they are intentional no-ops; missing runtime on a remote machine is handled by the dependency's existing behavior. Real ProcessWire/DDEV runtime provisioning belongs to pw-runtime, not this layout.

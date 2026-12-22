@@ -1,6 +1,6 @@
 export function pruneReviewTabs(reviews, spaceList, paneList) {
   const liveTabs = new Set((spaceList ?? []).flatMap(s => (s.tabs ?? []).map(t => t.id)));
-  const reviewPanesByTab = new Map((paneList ?? []).filter(p => p.mod === "review").map(p => [p.tab, p.pane]));
+  const reviewPanesByTab = new Map((paneList ?? []).filter(p => p.mod === "herdr-minimal-fullwidth-review").map(p => [p.tab, p.pane]));
   const next = {};
   let changed = false;
   for (const [terminal, entry] of Object.entries(reviews ?? {})) {

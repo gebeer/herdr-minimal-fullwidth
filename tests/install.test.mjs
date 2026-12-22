@@ -16,7 +16,7 @@ writeFileSync(join(app, 'keys.json'), JSON.stringify(oldKeys));
 const run = () => spawnSync(process.execPath, [join(root, 'scripts/install.mjs')], { env, encoding: 'utf8' });
 const fragment = JSON.parse(readFileSync(join(root, 'keys.json')));
 const removeCopies = () => {
-  for (const file of [`layouts/${name}.json`, `layouts/${name}.svg`, ...['', '-tabs', '-menu', '-toast', '-pane', '-pane-menu'].map(suffix => `mods/${name}${suffix}`)]) rmSync(join(app, file), { recursive: true, force: true });
+  for (const file of [`layouts/${name}.json`, `layouts/${name}.svg`, ...['', '-tabs', '-menu', '-toast', '-pane', '-pane-menu', '-review'].map(suffix => `mods/${name}${suffix}`)]) rmSync(join(app, file), { recursive: true, force: true });
 };
 try {
   for (const destination of [root, join(root, 'app'), dirname(root)]) {
@@ -58,7 +58,7 @@ try {
   symlinkSync(join(root, 'keys.json'), join(app, 'keys.json'));
   assert.match(run().stderr, /symlinked keys/);
   rmSync(join(app, 'keys.json'));
-  rmSync(join(app, 'mods/annotator'), { recursive: true });
+  rmSync(join(app, 'mods/pw-worktree'), { recursive: true });
   assert.match(run().stderr, /Missing prerequisite/);
   assert.ok(!existsSync(installed));
   console.log('PASS: actual copy deployment, key preservation/backup, collision/conflict/symlink/malformed-key/dependency refusal, clean canonical template.');

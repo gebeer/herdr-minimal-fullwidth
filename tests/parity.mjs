@@ -40,19 +40,18 @@ export function prepareParity(home) {
     } });
     this.handle = cx.focus_handle();`);
   patch(menu, 'const t = theme();\n    return h_flex()', 'this.e2eActions ??= {}; this.e2eActions[id] = enabled ? action : null;\n    const t = theme();\n    return h_flex()');
-  const annotator = join(home, 'mods/annotator/main.js');
-  patch(annotator, 'handleCommand(command, cx) {', `handleCommand(command, cx) {
-    if (command === "e2e-add" && this.data) {
-      const file = this.data.snapshot.files.find(f => f.path === "demo.txt");
-      const row = file?.rows.find(r => r.new != null && r.kind === "add") ?? file?.rows.find(r => r.new != null);
-      this.open = file?.path;
-      this.selection = row ? { side: "new", start: row.new, end: row.new } : null;
-      this.editor.set_value("Disposable line feedback"); this.saveComment(cx);
-    }
-    if (command === "e2e-note") this.reviewNote.editor.set_value("Disposable general feedback");
-    setShared("e2e.review", { props: props(), data: this.data, busy: this.busy, error: this.error,
-      snapshotError: this.snapshotError, target: this.currentSession()?.address, sendOpen: this.reviewSendOpen,
-      note: this.reviewNote.editor.value(), draft: this.editor.value(), notice: this.notice });`);
+  const review = join(home, `mods/${name}-review/main.js`);
+  patch(review, 'props, run, notify, theme, settings, nextCommand,', 'props, run, notify, theme, settings, nextCommand, setShared,');
+  patch(review, 'if (this.closed) break;', `if (this.closed) break;
+          if (command === "e2e-add") {
+            this.mode = "diff"; this.selectedFilePath = "demo.txt";
+            this.diffSelection = { side: "new", start: 1, end: 1 };
+            this.openCommentFromSelection(cx);
+            this.composer.set_value("Disposable line feedback"); this.saveComposer(cx);
+          }
+          if (command === "e2e-send") { this.openSend(cx); this.generalNote.set_value("Disposable general feedback"); this.sendReview(cx); }
+          setShared("e2e.review", { source: this.source?.terminal, files: this.diffData?.files?.map(f => f.path) ?? null,
+            comments: this.comments.map(c => c.text), error: this.sendError });`);
   const worktree = join(home, 'mods/pw-worktree/main.js');
   patch(worktree, 'home, notify }', 'home, notify, nextCommand, shared, setShared }');
   patch(worktree, 'try { r = await exec("pw-runtime", [command], { cwd, on, timeout: 600_000 }); }',
@@ -122,7 +121,7 @@ for line in sys.stdin:
   const layout = (await data()).layout;
   assert.equal(layout.children[0].children[0].content.props.panels.length, 0);
   const frame = layout.children[0].children[1].children.find(c => c.id === 'work-body').children[0].content.pane;
-  assert.equal(frame.header.content.mod, 'pane'); assert.equal(frame.header.height, 30); assert.equal(frame.lone, true);
+  assert.equal(frame.header.content.mod, `${name}-pane`); assert.equal(frame.header.height, 30); assert.equal(frame.lone, true);
   app('shot', join(sandbox, 'preview.png'));
   if (process.env.HERDR_TEST_PREVIEW) cpSync(join(sandbox, 'preview.png'), process.env.HERDR_TEST_PREVIEW);
   act('mod.open', { name: `${name}-menu` });
@@ -144,34 +143,23 @@ for line in sys.stdin:
   act(`${name}.e2e-open`);
   await eventually(async () => (await data()).focus?.terminal === arrival.address, 'Desk Enter callback arrives');
   await focus(source.terminal);
+  const mod = `${name}-review`;
   act(`${name}-tabs.review`);
-  await eventually(async () => (await data()).panes.some(p => p.mod === 'annotator'), 'Review tab');
-  const review = (await data()).panes.find(p => p.mod === 'annotator');
-  // Upstream's fresh full-review preference is Branch; select Uncommitted for this fixture.
-  await eventually(async () => (await probe('annotator', 'review'))?.snapshotError, 'fresh comparison needs base');
-  act('annotator.scope');
-  await eventually(async () => (await probe('annotator', 'review'))?.data?.snapshot?.files.some(f => f.path === 'demo.txt'), 'real helper diff');
-  assert.equal((await probe('annotator', 'review')).props.source_target, source.terminal);
+  await eventually(async () => (await data()).panes.some(p => p.mod === mod), 'Review tab');
+  const review = (await data()).panes.find(p => p.mod === mod);
+  await eventually(async () => (await probe(mod, 'review'))?.files?.includes('demo.txt'), 'real git diff');
+  assert.equal((await probe(mod, 'review')).source, source.terminal);
   app('shot', '/tmp/hmf-review.png');
   await focus(source.terminal); act(`${name}-tabs.toggle`);
   await eventually(async () => (await data()).focus?.terminal !== source.terminal && (await data()).focus?.pane === null, 'Yazi before Review');
   act(`${name}-tabs.review`);
   await eventually(async () => (await data()).focus?.pane === review.pane, 'Review from Yazi reuses pinned tab');
-  assert.equal((await data()).panes.filter(p => p.mod === 'annotator').length, 1);
-  act('annotator.e2e-add');
-  await eventually(async () => (await probe('annotator', 'review'))?.data?.comments?.some(c => c.body === 'Disposable line feedback'), 'saved line comment');
+  assert.equal((await data()).panes.filter(p => p.mod === mod).length, 1);
+  act(`${mod}.e2e-add`);
+  await eventually(async () => (await probe(mod, 'review'))?.comments?.includes('Disposable line feedback'), 'saved line comment');
   assert.ok(!existsSync(source.received), 'Saving never auto-sends');
-  act('annotator.submit');
-  await eventually(async () => (await probe('annotator', 'review'))?.sendOpen, 'explicit review confirmation');
-  act('annotator.e2e-note');
-  await eventually(async () => (await probe('annotator', 'review'))?.note === 'Disposable general feedback', 'general note ready');
-  act('annotator.submit');
-  await eventually(async () => {
-    const reviewState = await probe('annotator', 'review');
-    assert.equal(reviewState?.error, null);
-    return existsSync(source.received) && readFileSync(source.received, 'utf8').includes('Disposable general feedback');
-  }, 'source-pinned real delivery');
-  assert.match(readFileSync(source.received, 'utf8'), /Disposable line feedback/);
+  act(`${mod}.e2e-send`);
+  await eventually(() => existsSync(source.received) && ['Disposable general feedback', 'Disposable line feedback'].every(t => readFileSync(source.received, 'utf8').includes(t)), 'source-pinned real delivery');
   assert.ok(demos.slice(1).every(t => !existsSync(t.received)), 'No other terminal receives feedback');
   // An ordinary repository exercises the real PW hook's intentional no-op; no DDEV or real site touched.
   await focus(source.terminal);
@@ -223,13 +211,10 @@ for line in sys.stdin:
   const noAgent = act('space.new', { name: 'Shell review', folder: repo, argv: ['/bin/bash', '--noprofile', '--norc'] });
   await focus(noAgent.terminal);
   act(`${name}-tabs.review`);
-  await eventually(async () => (await data()).panes.filter(p => p.mod === 'annotator').length === 2, 'separate shell Review');
-  const shellReview = (await data()).panes.find(p => p.mod === 'annotator' && p.pane !== review.pane);
+  await eventually(async () => (await data()).panes.filter(p => p.mod === mod).length === 2, 'separate shell Review');
+  const shellReview = (await data()).panes.find(p => p.mod === mod && p.pane !== review.pane);
   await eventually(async () => (await data()).focus?.pane === shellReview.pane, 'shell review focus');
-  await eventually(async () => {
-    const state = await probe('annotator', 'review');
-    return state?.props?.source_target === null && !state?.target;
-  }, 'no agent means no send target');
+  await eventually(async () => (await probe(mod, 'review'))?.source === noAgent.terminal, 'shell review is pinned to the shell');
   await focus(noAgent.terminal);
   act(`${name}-tabs.toggle`);
   act('space.select', { id: source.space });

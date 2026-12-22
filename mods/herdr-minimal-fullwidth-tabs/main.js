@@ -150,7 +150,7 @@ export default class Tabs extends View {
         }).child(svg(icon).size(14)).child(label);
     };
     const activeTabId = space?.tabs?.find(c => c.active)?.id;
-    const reviewOn = Boolean(activeTabId && panes().some(p => p.tab === activeTabId && p.mod === "review"));
+    const reviewOn = Boolean(activeTabId && panes().some(p => p.tab === activeTabId && p.mod === "herdr-minimal-fullwidth-review"));
     return h_flex().id("tabs-root").size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_size_change((size, cx) => { if (size.width !== this.width) { this.width = size.width; cx.notify(); } })
       .on_mouse_up("left", () => { this.pressed = null; })

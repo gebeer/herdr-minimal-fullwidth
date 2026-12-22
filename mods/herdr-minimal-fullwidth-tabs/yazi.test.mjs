@@ -112,7 +112,7 @@ compositor.stderr.on('data', data => { log += data; });
 let window;
 try {
   await eventually(() => existsSync(join(runtime, env.WAYLAND_DISPLAY)), 'isolated Weston display (requires weston)');
-  for (const name of ['herdr-minimal-fullwidth', 'herdr-minimal-fullwidth-tabs', 'herdr-minimal-fullwidth-menu', 'herdr-minimal-fullwidth-toast', 'herdr-minimal-fullwidth-pane', 'herdr-minimal-fullwidth-pane-menu']) {
+  for (const name of ['herdr-minimal-fullwidth', 'herdr-minimal-fullwidth-tabs', 'herdr-minimal-fullwidth-menu', 'herdr-minimal-fullwidth-toast', 'herdr-minimal-fullwidth-pane', 'herdr-minimal-fullwidth-pane-menu', 'herdr-minimal-fullwidth-review']) {
     const check = spawnSync('herdr-app', ['check', join(home, 'mods', name)], { env, encoding: 'utf8', timeout: 15000 });
     assert.equal(check.status, 0, `${name}: ${check.stderr || check.stdout}`);
   }

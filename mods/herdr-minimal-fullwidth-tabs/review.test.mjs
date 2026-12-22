@@ -56,7 +56,7 @@ for (const machine of [null, "remote"]) {
     assert.equal(h.state.commands.length, 2, "duplicate click creates one tab");
     const args = JSON.parse(h.state.commands[0].argv[2]);
     const prefix = machine ? `${machine}/` : "";
-    assert.equal(args.mod, "review");
+    assert.equal(args.mod, "herdr-minimal-fullwidth-review");
     assert.equal(args.props.mode, "response");
     assert.deepEqual(args.props.source, {
       terminal: `${prefix}a1`,
@@ -102,7 +102,7 @@ test("reuses Review tab per source.terminal without clobbering other terminals",
   h.click({ space: "s1", tab: "t1", pane: "p1", terminal: "a1", cwd: "/checkout" });
   await h.drain();
   h.state.tabs.push({ id: "t2" });
-  h.state.panes.push({ tab: "t2", pane: "p2", mod: "review" });
+  h.state.panes.push({ tab: "t2", pane: "p2", mod: "herdr-minimal-fullwidth-review" });
 
   // Clicking again for a1 reuses t2/p2.
   h.click({ space: "s1", tab: "t1", pane: "p1", terminal: "a1", cwd: "/checkout" });
@@ -114,7 +114,7 @@ test("reuses Review tab per source.terminal without clobbering other terminals",
   h.click({ space: "s1", tab: "t1", pane: "pB", terminal: "aB", cwd: "/other" });
   await h.drain();
   h.state.tabs.push({ id: "t3" });
-  h.state.panes.push({ tab: "t3", pane: "p3", mod: "review" });
+  h.state.panes.push({ tab: "t3", pane: "p3", mod: "herdr-minimal-fullwidth-review" });
   assert.equal(h.state.commands.filter(c => c.binary).length, 2);
   assert.equal(h.state.shared["review.tabs"]["a1"].tab, "t2");
   assert.equal(h.state.shared["review.tabs"]["aB"].tab, "t3");

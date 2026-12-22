@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Review",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Review response & diff",
+      "command": "herdr-minimal-fullwidth-tabs.review",
+      "words": "review diff response comment agent"
+    }
+  ]
+}
