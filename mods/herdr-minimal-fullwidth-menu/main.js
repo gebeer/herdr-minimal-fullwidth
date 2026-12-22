@@ -1,7 +1,7 @@
 // Derived from Herdr's new-menu (Apache-2.0); modified for this package. See THIRD_PARTY_NOTICES.md.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { theme, spaces, machines, panes, knownAgents, run, exec, openOverlay, closeOverlay, props, window, keys, shared, setShared } from "herdr";
+import { theme, spaces, machines, panes, knownAgents, run, exec, openOverlay, closeOverlay, props, window, keys, shared, setShared, appHome, readTextFile } from "herdr";
 
 // The last agents each machine reported, shown at once while knownAgents() checks again.
 const KNOWN = "new-menu.agents";
@@ -38,6 +38,12 @@ export default class NewMenu extends View {
       }
       catch { this.failed = true; }
       this.checked = true;
+      cx.notify();
+    });
+    // pw-worktree is optional; rows wait for this so a quick click can't skip its guard.
+    cx.spawn(async cx => {
+      try { await readTextFile(`${appHome()}/mods/pw-worktree/mod.json`); this.worktreeMod = "pw-worktree"; }
+      catch { this.worktreeMod = "worktree"; }
       cx.notify();
     });
     // "Remove worktree…" is live only in a linked worktree, as in Herdr's space menu:
@@ -119,8 +125,8 @@ export default class NewMenu extends View {
         .when(installed.length === 0, el => el.child(div().px(9).py(6).text_color(t.dim).child(this.failed ? "Could not load agents" : this.checked ? "No installed agents" : "Checking installed agents…"))))
       .child(div().h(1).mx(4).my(5).bg(t.border))
       .child(this.row("space", div().w(14).child("+"), "New space…", () => this.chooseMachine(), "›", true, false))
-      .child(this.row("worktree", svg("mods/workspace-chrome/branch.svg").size(14), "New worktree…", () => openOverlay({ mod: "pw-worktree", kind: "dialog", width: 460, height: 280, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd, action: "new" } }), "", Boolean(space)))
-      .child(this.row("worktree-open", svg("mods/workspace-chrome/branch.svg").size(14), "Open worktree\u2026", () => openOverlay({ mod: "pw-worktree", kind: "dialog", width: 560, height: 480, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd, action: "open" } }), "", Boolean(space)))
-      .child(this.row("worktree-remove", svg("mods/workspace-chrome/branch.svg").size(14), "Remove worktree\u2026", () => openOverlay({ mod: "pw-worktree", kind: "dialog", width: 440, height: 260, props: { space: space?.id, action: "remove" } }), "", Boolean(space && this.linked)));
+      .child(this.row("worktree", svg("mods/workspace-chrome/branch.svg").size(14), "New worktree…", () => openOverlay({ mod: this.worktreeMod, kind: "dialog", width: 460, height: 280, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd, action: "new" } }), "", Boolean(space && this.worktreeMod)))
+      .child(this.row("worktree-open", svg("mods/workspace-chrome/branch.svg").size(14), "Open worktree\u2026", () => openOverlay({ mod: this.worktreeMod, kind: "dialog", width: 560, height: 480, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd, action: "open" } }), "", Boolean(space && this.worktreeMod)))
+      .child(this.row("worktree-remove", svg("mods/workspace-chrome/branch.svg").size(14), "Remove worktree\u2026", () => openOverlay({ mod: this.worktreeMod, kind: "dialog", width: 440, height: 260, props: { space: space?.id, action: "remove" } }), "", Boolean(space && this.linked && this.worktreeMod)));
   }
 }

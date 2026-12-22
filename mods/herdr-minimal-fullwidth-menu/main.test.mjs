@@ -146,15 +146,18 @@ function fixture(current = null) {
   w.click(w.find(w.menu.render(), "terminal"));
   assert.deepEqual(w.calls, [["tab.new", { space: "space" }]]);
 }
-// Worktree rows open the pw-worktree clone; Remove is live only in a linked worktree.
-{
+// Worktree rows open pw-worktree when installed, else the shipped mod; Remove needs a linked worktree.
+for (const mod of ["pw-worktree", "worktree"]) {
   const w = fixture();
+  w.click(w.find(w.menu.render(), "worktree"));
+  assert.equal(w.calls.length, 0, "no dialog before detection");
+  w.menu.worktreeMod = mod;
   w.click(w.find(w.menu.render(), "worktree-remove"));
   assert.equal(w.calls.length, 0);
   w.menu.linked = true;
   w.click(w.find(w.menu.render(), "worktree-remove"));
   w.click(w.find(w.menu.render(), "worktree"));
-  assert.deepEqual(w.calls.map(c => [c[1].mod, c[1].props.action]), [["pw-worktree", "remove"], ["pw-worktree", "new"]]);
+  assert.deepEqual(w.calls.map(c => [c[1].mod, c[1].props.action]), [[mod, "remove"], [mod, "new"]]);
   assert.deepEqual(w.calls[0][1].props, { space: "space", action: "remove" });
 }
 console.log("herdr-minimal-fullwidth-menu tests passed");

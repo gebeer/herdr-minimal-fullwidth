@@ -1,6 +1,6 @@
 # herdr-minimal-fullwidth
 
-A sidebar-free Herdr layout: space chips above full-width, framed terminals; **Desk**, per-terminal **Yazi**, source-pinned **Review** of the last response and diff, sticky attention cards and ProcessWire-aware worktree actions. Extracted from a working personal layout.
+A sidebar-free Herdr layout: space chips above full-width, framed terminals; **Desk**, per-terminal **Yazi**, source-pinned **Review** of the last response and diff, sticky attention cards and worktree actions (ProcessWire-aware when pw-worktree is installed). Extracted from a working personal layout.
 
 ![herdr-minimal-fullwidth](preview.png)
 
@@ -12,7 +12,7 @@ Install separately, before installing this layout:
 
 - [Herdr App and core](https://herdr.dev), Git, Node.js 22.5+ (Review, installer, tests), Python 3.
 - **Yazi and matching `ya`**, on each machine where you browse.
-- **[pw-runtime](https://github.com/gebeer/pw-runtime)** and its **`pw-worktree`** mod. Follow that project's README. Its `./install.sh` also installs agent skill links and, when Herdr is set up, links the worktree mod; review those effects before running it. For a non-default app home, deploy its `herdr/pw-worktree` to that home's `mods/pw-worktree` explicitly. Do not replace it with Herdr's standard worktree mod: it adds `pw-runtime guard` on creation and `pw-runtime down` before removal. Those calls intentionally do nothing outside opted-in PW worktrees.
+- Optional, for ProcessWire projects: **[pw-runtime](https://github.com/gebeer/pw-runtime)** and its **`pw-worktree`** mod (see that project's README). If `mods/pw-worktree` exists, the + menu's worktree actions use it (`pw-runtime guard` on creation, `down` before removal); otherwise they use Herdr's standard worktree mod.
 
 The installer checks local prerequisites and refuses incomplete installations. Remote prerequisites are your responsibility; upstream error handling remains in place. No independent dependencies are vendored here. Shipped Herdr mods, icons, fonts and themes come from Herdr itself.
 
@@ -71,7 +71,7 @@ To uninstall, switch to `main`, remove the same package copies and only this lay
 | Ctrl+Shift+W / X | Hide visible Yazi or dismiss Desk; otherwise close tab/pane |
 | Alt+N / attention counter | Next blocked/done agent, blocked first, oldest first |
 | Review / Ctrl+Shift+R | Open/reuse a review tab for the focused terminal; comments are sent only on confirmation |
-| + | Installed agents, machine chooser, PW-aware worktree new/open/remove |
+| + | Installed agents, machine chooser, worktree new/open/remove (pw-worktree if installed) |
 
 The complete mergeable fragment is [keys.json](keys.json), including palette/settings, tab/space creation, splits, tab selection and renaming. Terminal-specific personal bindings take precedence over layout bindings; inspect yours if a shortcut does not fire. Key hints now check this layout's section before global bindings.
 
@@ -79,7 +79,7 @@ The complete mergeable fragment is [keys.json](keys.json), including palette/set
 
 ## Security and limits
 
-Mods are trusted JavaScript, not sandboxed plugins: these run programs (`hc`, `ya`, `node`, Git and PW helpers), inspect live terminal metadata and read terminal screen text for Peek/Desk. Review also reads local agent transcripts (Pi, Claude Code, Antigravity) to show the last response. Native overlays can create/end terminals, spaces and worktrees. Yazi can operate on real files. Closing its source interrupts browser operations.
+Mods are trusted JavaScript, not sandboxed plugins: these run programs (`hc`, `ya`, `node`, Git and, if installed, PW helpers), inspect live terminal metadata and read terminal screen text for Peek/Desk. Review also reads local agent transcripts (Pi, Claude Code, Antigravity) to show the last response. Native overlays can create/end terminals, spaces and worktrees. Yazi can operate on real files. Closing its source interrupts browser operations.
 
 Review captures the underlying terminal before hiding Yazi. Saving comments never sends them; sending needs confirmation and targets that source terminal. Transcript reading is local only: a remote source falls back to its screen text. Review comments live in the open tab and are lost when it closes. Desk snapshots are local to the mod's memory, screen-only, once per opening, with at most three reads in flight; Peek takes blocked/done snapshots once per popup.
 

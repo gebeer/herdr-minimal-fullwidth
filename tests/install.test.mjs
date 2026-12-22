@@ -58,8 +58,11 @@ try {
   symlinkSync(join(root, 'keys.json'), join(app, 'keys.json'));
   assert.match(run().stderr, /symlinked keys/);
   rmSync(join(app, 'keys.json'));
-  rmSync(join(app, 'mods/pw-worktree'), { recursive: true });
+  env.PATH = '';
   assert.match(run().stderr, /Missing prerequisite/);
   assert.ok(!existsSync(installed));
+  env.PATH = process.env.PATH;
+  rmSync(join(app, 'mods/pw-worktree'), { recursive: true });
+  assert.equal(run().status, 0, 'pw-worktree is optional');
   console.log('PASS: actual copy deployment, key preservation/backup, collision/conflict/symlink/malformed-key/dependency refusal, clean canonical template.');
 } finally { rmSync(sandbox, { recursive: true, force: true }); }

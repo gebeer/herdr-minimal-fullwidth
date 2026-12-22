@@ -19,7 +19,7 @@ Use theme tokens (canvas/chrome/background/raised/accent/muted/dim/border), pape
 
 Working animates a native spinner; blocked/done show colored dots; idle is quiet. Attention cards persist until actual focus/status changes, blocked before done, oldest first. Alt+N and the counter use the same ordering; arrival zooms a split target. Other notifications, including errors/login Copy/actions, remain visible; sounds remain native.
 
-Alt+1…0 selects spaces; right-click opens a Peek of tabs, terminal panes and direct children. Peek creates tabs/panes and offers two-step close. + lists installed agents on that machine, supports digit selection and a machine chooser for New space; unavailable machines cannot create work. Worktree actions must open **pw-worktree**, preserving PW guard/down hooks.
+Alt+1…0 selects spaces; right-click opens a Peek of tabs, terminal panes and direct children. Peek creates tabs/panes and offers two-step close. + lists installed agents on that machine, supports digit selection and a machine chooser for New space; unavailable machines cannot create work. Worktree actions open **pw-worktree** when installed (preserving PW guard/down hooks), else the shipped `worktree`.
 
 Desk (Ctrl+Shift+D) shows all spaces grouped by machine, Needs you, terminal metadata and four-line snapshots. Snapshot only on open, screen-only, three concurrent reads maximum. Spatial Ctrl+Alt+arrows selects/reveals targets without wrapping; Enter arrives; ×/Ctrl+Alt+X asks then closes. Retain native final-tab/space safety confirmation. Esc/toggle/back restores previous focus or live Yazi. External tab/space navigation exits without restoring stale focus. Close-tab/pane shortcuts dismiss Desk, not its underlying work. Direct child agents remain visible; owned Yazi children do not.
 
@@ -34,12 +34,12 @@ Preserve all layout navigation/creation/zoom/swap shortcuts in `keys.json`; do n
 - `layouts/herdr-minimal-fullwidth.json`: root row → work column → tabs block, work-area stack, status block. Stack starts on work-body, includes desk-view and a floating attention block. Yazi adds its terminal block dynamically. No initial terminal/session IDs or Files/Changes panels.
 - `mods/herdr-minimal-fullwidth`: `props.part` status/attention/desk/peek. `state.js` orders sticky cards; `lib.js` shares discovery/arrival; `desk.js` owns focus/snapshot/close lifecycle; `desk-nav.js` plans geometry and spatial neighbors.
 - `mods/herdr-minimal-fullwidth-tabs`: cloned toolbar with space chips and buttons; `props.spaces=true`, `props.panels=[]`. `yazi.js` owns browser lifecycle. `launcher.js`/`review.js` open and track review tabs; retain the MIT notice.
-- `mods/herdr-minimal-fullwidth-menu`: installed-agent + menu and ready-machine chooser, PW worktree integration.
+- `mods/herdr-minimal-fullwidth-menu`: installed-agent + menu and ready-machine chooser, worktree actions.
 - `mods/herdr-minimal-fullwidth-toast`: cloned notification rendering with only native agent-attention duplicates filtered.
 - `mods/herdr-minimal-fullwidth-pane`: cloned pane header that shows the terminal address first; click copies it.
 - `mods/herdr-minimal-fullwidth-pane-menu`: cloned terminal right-click menu (`terminal_menu`) with **Copy pane ID**.
 - `mods/herdr-minimal-fullwidth-review`: native review of the last response and git diff; `extract.mjs` (run with `node`) reads local agent transcripts.
-- `pw-worktree` is an explicit checked dependency. Do not vendor it here.
+- `pw-worktree` is optional. Do not vendor it here.
 - Native gpui-kit/gpui-base/herdr APIs: spaces/panes/agents/terminals/machines/focused/layout/theme/keys/settings/props/shared, focus handles/context bindings, native animation, `nextCommand`, overlays, app `run`, `exec`, `hc`. Commands navigate/zoom/swap/close, create tabs/panes/spaces, select work-area child and persist `layout.set`.
 - Programs: Git, hc, Yazi/ya, node, pw-runtime; native agent discovery inspects installed launchers. Shipped pane/menu/new-menu fallback/machine-add dialogs, shell/program icons and workspace-chrome assets remain Herdr-owned. Four window-control SVGs are package assets.
 
@@ -58,4 +58,4 @@ Mods execute real programs, can read terminal content and change worktrees. Do n
 - A real isolated session exercises shell/agent source browsers, mixed cwd/reuse, hiding/focus, Desk return, safe close, q/recreate, child filtering/lifetime and slow-launch navigation.
 - Inert working/blocked/done/idle terminals render correctly; sticky attention survives native duplicate suppression while other notifications remain usable; Desk snapshots/navigation/confirmed close operate.
 - Review opens from terminal/Yazi, reuses its tab, saves a line comment without sending, and explicitly delivers comment/general note only to a disposable source. A shell-only source has no recipient.
-- PW create/open/remove invokes real guard/down on disposable checkouts; return to `main` works. Report separately anything not exercised (physical inputs, remote platforms, opted-in DDEV provisioning), never claim it passed.
+- With pw-worktree installed, create/open/remove invokes real guard/down on disposable checkouts; return to `main` works. Report separately anything not exercised (physical inputs, remote platforms, opted-in DDEV provisioning), never claim it passed.

@@ -12,7 +12,6 @@ const mods = [name, `${name}-tabs`, `${name}-menu`, `${name}-toast`, `${name}-pa
 const entries = [`layouts/${name}.json`, `layouts/${name}.svg`, ...mods.map(mod => `mods/${mod}`)];
 const exists = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 function executable(path) { try { accessSync(path, constants.X_OK); return true; } catch { return false; } }
-function requireFile(path) { if (!existsSync(path)) throw Error(`Missing prerequisite: ${path}`); }
 function safeParents(path) {
   for (let dir = dirname(path); dir !== dirname(dir); dir = dirname(dir)) {
     if (exists(dir) && lstatSync(dir).isSymbolicLink()) throw Error(`Refusing symlinked destination parent: ${dir}`);
@@ -21,8 +20,7 @@ function safeParents(path) {
 try {
   if (process.argv.length > 2) throw Error('No flags. Set HERDR_APP_HOME to choose the destination.');
   if (home === root || home.startsWith(root + '/') || root.startsWith(home + '/')) throw Error('App home must be outside the canonical source repository.');
-  for (const file of ['main.js', 'mod.json']) requireFile(join(home, 'mods/pw-worktree', file));
-  for (const binary of ['herdr-app', 'hc', 'git', 'node', 'python3', 'pw-runtime', 'yazi', 'ya']) {
+  for (const binary of ['herdr-app', 'hc', 'git', 'node', 'python3', 'yazi', 'ya']) {
     if (!(process.env.PATH || '').split(delimiter).some(dir => executable(join(dir, binary)))) throw Error(`Missing prerequisite on PATH: ${binary}`);
   }
   for (const entry of entries) {
